@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 # name, repo URL, needs install.py, optional
@@ -47,6 +48,8 @@ NODES = [
     ("ComfyUI-BFSNodes", "https://github.com/alisson-anjos/ComfyUI-BFSNodes.git", False, False),
     ("Comfyui-Relay-VSR", "https://github.com/bbaudio-2025/Comfyui-Relay-VSR.git", False, False),
     ("ComfyUI-ReCaVSR", "https://github.com/PedroMarinhoDev/ComfyUI-ReCaVSR.git", False, False),
+    ("ComfyUI-Viggle-Remake",
+     "hf:Viggle/Viggle-Remake:comfyui/ComfyUI-Viggle-Remake", False, False),
     ("Comfyui_Minimax_h3_latent_Upscaler",
      "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler.git", False, True),
 ]
@@ -85,6 +88,24 @@ def main() -> int:
         dest = nodes_dir / name
         print(f"\n== {name} ==")
         try:
+            if url.startswith("hf:"):
+                # Some packs live inside a model repo and are far too big to clone.
+                # Fetch only the node files from the Hugging Face repo.
+                repo, folder = url[3:].split(":", 1)
+                if dest.exists() and args.no_update:
+                    print("  exists; skipping update")
+                else:
+                    dest.mkdir(parents=True, exist_ok=True)
+                    files = ("__init__.py", "nodes.py")
+                    for filename in files:
+                        source = f"https://huggingface.co/{repo}/resolve/main/{folder}/{filename}"
+                        print("  $", source)
+                        with urllib.request.urlopen(source, timeout=60) as response:
+                            (dest / filename).write_bytes(response.read())
+                    print(f"  downloaded {len(files)} files from {repo}")
+                ok += 1
+                continue
+
             if dest.exists():
                 if args.no_update:
                     print("  exists; skipping update")

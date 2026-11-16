@@ -28,6 +28,7 @@ stripped to the motion/dareties pair. Use the Pika 6-step contract for any draft
 - `../minimaxh3-character-replace/SKILL.md` — SAM3 + depth-guided motion guide + character-replacement
   guide.
 - `../minimaxh3-upscale/SKILL.md` — 2K t2v/v2v latent upscale, 2-step re-synthesis refiner, and 3-step IC fidelity refiner.
+- `../viggle-remake/SKILL.md` — Viggle Remake H3 LoRA pair for recasting and editing clips.
 - `../minimaxh3-perfect-loop/SKILL.md` — seamless 154-frame T2AV loop, seam math, and save path.
 - `../sam3/SKILL.md` — native SAM3 mattes when you only need segmentation, not a full replacement.
 

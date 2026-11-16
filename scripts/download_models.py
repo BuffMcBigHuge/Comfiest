@@ -111,6 +111,12 @@ MODELS = [
      "models/loras/minimax/minimax_h3_fl2v_lightx2v_v0.1_dareties_v4_step600_comfy_fro_fulladaln.safetensors",
      0.9, False),
 
+    # Viggle Remake (H3 LoRA pair; swap recasts, edit changes objects/setting)
+    ("viggle", "Viggle/Viggle-Remake", "comfyui/viggle_remake_swap_comfyui.safetensors",
+     "models/loras/minimax/viggle_remake_swap_comfyui.safetensors", 3.8, False),
+    ("viggle", "Viggle/Viggle-Remake", "comfyui/viggle_remake_edit_comfyui.safetensors",
+     "models/loras/minimax/viggle_remake_edit_comfyui.safetensors", 3.8, False),
+
     # LTX-2.5 (22B distilled, joint video + audio)
     ("ltx", "Lightricks/LTX-2.5",
      "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",

@@ -1,0 +1,272 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "minimax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "H3 transformer (fl2va pruned int8)"
+    }
+  },
+  "2": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "minimax\\viggle_remake_edit_comfyui.safetensors",
+      "strength_model": 1.0
+    },
+    "class_type": "LoraLoaderBypassModelOnly",
+    "_meta": {
+      "title": "Remake edit LoRA (bypass)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "keyframe_until": 0.9
+    },
+    "class_type": "RemakeKeyframeUntil",
+    "_meta": {
+      "title": "Keyframe Until 0.9"
+    }
+  },
+  "4": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "type": "minimax"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Qwen3-VL 32B (minimax)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "vae_name": "minimax\\minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "H3 video VAE fp16"
+    }
+  },
+  "6": {
+    "inputs": {
+      "vae_name": "minimax\\minimax_h3_audio_vae_fp32.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "H3 audio VAE fp32"
+    }
+  },
+  "7": {
+    "inputs": {
+      "file": "example.mp4"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Source clip (24 fps)"
+    }
+  },
+  "8": {
+    "inputs": {
+      "video": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Get Video Components"
+    }
+  },
+  "11": {
+    "inputs": {
+      "clip": [
+        "4",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ],
+      "audio_vae": [
+        "6",
+        0
+      ],
+      "source": [
+        "8",
+        0
+      ],
+      "audio": [
+        "8",
+        1
+      ],
+      "prompt": "subject_definitions:\n<Video 1> is the source video: a single continuous 5.2 s handheld take on a quiet city street at dusk, in which a person in a dark coat walks toward the camera holding a red umbrella, with soft rain and reflected shop lights on the wet pavement.\n<Picture 1> is a painted frame of the target video, exactly as the target video shows it at about 00:00.500.\n<Subject 1> is the person in <Video 1>: the same face, hair, dark coat, trousers and shoes, walking toward the camera.\n<Subject 2> is the red umbrella in <Video 1>: the large red umbrella held above the head throughout the shot, with its canopy, shaft and handle.\n\nsummary:\n[video editing] The target video is an edited version of <Video 1> in which the red umbrella is gone. <Subject 1> walks toward the camera exactly as in <Video 1>, in the same coat and trousers, but the hands are empty and no umbrella appears anywhere in the frame. The street, buildings, neon signs, wet pavement, rain, light, camera and timing are unchanged.\n\nretention_analysis:\n<Video 1> (source video editing): fully_preserved - the single continuous handheld shot with no cut, the camera position and its slight retreating drift, the street and buildings, the neon signage and its reflections in the wet pavement, the dusk light, the falling rain, and the walking pace, direction and timing are copied frame for frame.\n<Picture 1> (appears in [Shot 1]): reference - the person's face, hair, coat, trousers, shoes and the street, reflections and lighting around them are taken from <Picture 1>.\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, coat, trousers and shoes stay identical in every frame.\n<Subject 2> (appears in [Shot 1]): removed - no canopy, shaft, handle or red umbrella reflection appears anywhere: above and behind the person the buildings, neon signs and falling rain are fully visible where the umbrella was, and the hands and arms are empty.\n\ndetailed_description:\nThe target video is a realistic handheld night-street shot in light rain with saturated neon reflections, matching the look of <Video 1>.\n[Shot 1] From 00:00.000 to 00:05.167 there is a single continuous handheld take. <Subject 1> walks toward the camera along the wet street with the arms swinging free at the sides, in the same steady pace as <Video 1>, corresponding to <Picture 1> at about 00:00.500. Rain falls throughout, the hair and coat are damp, no umbrella is in the hands or anywhere in the frame, the shop fronts and neon signs are unobstructed above and behind the person, and the wet pavement reflects only the neon and the rain. The camera drifts back slightly ahead of the person. At the end the person is closer to the lens, still walking, hands still empty.\nNo text is added anywhere; the existing shop signs stay exactly as they are in <Video 1>.\n\noverall_soundscape:\nThe source soundtrack continues throughout: steady rain, faint traffic, wet footsteps and distant city ambience.\n\nnon_diegetic_music:\nN/A\n",
+      "pins": "",
+      "frames": 124,
+      "short_edge": 480,
+      "ref_1": [
+        "9",
+        0
+      ]
+    },
+    "class_type": "RemakeConditioning",
+    "_meta": {
+      "title": "Viggle Remake Conditioning"
+    }
+  },
+  "12": {
+    "inputs": {
+      "positive": [
+        "11",
+        0
+      ],
+      "seed": 0
+    },
+    "class_type": "RemakeNoise",
+    "_meta": {
+      "title": "Remake Noise"
+    }
+  },
+  "13": {
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "conditioning": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "BasicGuider"
+    }
+  },
+  "14": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "euler"
+    }
+  },
+  "15": {
+    "inputs": {
+      "sigmas": "1.0, 0.983607, 0.96, 0.923077, 0.857143, 0.705882, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "Sigmas (6 forwards)"
+    }
+  },
+  "16": {
+    "inputs": {
+      "noise": [
+        "12",
+        0
+      ],
+      "guider": [
+        "13",
+        0
+      ],
+      "sampler": [
+        "14",
+        0
+      ],
+      "sigmas": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "11",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "17": {
+    "inputs": {
+      "samples": [
+        "16",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode video"
+    }
+  },
+  "18": {
+    "inputs": {
+      "samples": [
+        "16",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecodeAudio",
+    "_meta": {
+      "title": "Decode audio"
+    }
+  },
+  "19": {
+    "inputs": {
+      "images": [
+        "17",
+        0
+      ],
+      "audio": [
+        "18",
+        0
+      ],
+      "fps": 24.0
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "Create Video 24 fps"
+    }
+  },
+  "20": {
+    "inputs": {
+      "video": [
+        "19",
+        0
+      ],
+      "filename_prefix": "COMFY_WORKFLOWS/VIGGLE_EDIT",
+      "format": "mp4",
+      "codec": "h264"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  },
+  "9": {
+    "inputs": {
+      "image": "example.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference 1 (painted)"
+    }
+  }
+}
