@@ -163,7 +163,7 @@ MODELS = [
 
     # MiniMax-H3-Image (native 16 MP H3 image model, w4a8 24 GB set)
     ("h3image", "Comfy-Org/MiniMax-H3-Image", "diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
-     "models/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors", 12.5, False),
+     "models/diffusion_models/minimax/minimax_h3_image_pruned_w4a8.safetensors", 12.5, False),
     ("h3image", "Comfy-Org/MiniMax-H3-Image", "vae/minimax_h3_image_vae_fp16.safetensors",
      "models/vae/minimax_h3_image_vae_fp16.safetensors", 1.2, False),
 

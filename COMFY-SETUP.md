@@ -247,7 +247,7 @@ Paths are relative to `ComfyUI/`. Sizes are approximate.
 | P-H3-Image | <https://huggingface.co/PrunaAI/P-H3-Image-Comfy> | `text_encoders/p-h3-image_text_encoder_w4a8.safetensors` | `models/text_encoders/p-h3-image_text_encoder_w4a8.safetensors` | 3.6 GB |
 | P-H3-Image | <https://huggingface.co/PrunaAI/P-H3-Image-Comfy> | `text_encoders/p-h3-image_prompt_upsampler_w4a8.safetensors` | `models/text_encoders/p-h3-image_prompt_upsampler_w4a8.safetensors` | 6.7 GB |
 | P-H3-Image | <https://huggingface.co/PrunaAI/P-H3-Image-Comfy> | `vae/p-h3-image_vae_int8_convrot.safetensors` | `models/vae/p-h3-image_vae_int8_convrot.safetensors` | 3.1 GB |
-| H3-Image | <https://huggingface.co/Comfy-Org/MiniMax-H3-Image> | `diffusion_models/minimax_h3_image_pruned_w4a8.safetensors` | `models/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors` | 12.5 GB |
+| H3-Image | <https://huggingface.co/Comfy-Org/MiniMax-H3-Image> | `diffusion_models/minimax_h3_image_pruned_w4a8.safetensors` | `models/diffusion_models/minimax/minimax_h3_image_pruned_w4a8.safetensors` | 12.5 GB |
 | H3-Image | <https://huggingface.co/Comfy-Org/MiniMax-H3-Image> | `vae/minimax_h3_image_vae_fp16.safetensors` | `models/vae/minimax_h3_image_vae_fp16.safetensors` | 1.2 GB |
 | H3 2K | <https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler> | `minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | `models/latent_upscale_models/minimax_h3_latent_upscaler_3d_bf16.safetensors` | 0.7 GB |
 | H3 2K | <https://huggingface.co/Kijai/MiniMax-H3-experimental> | `loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors` | `models/loras/minimax/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors` | 0.2 GB |
@@ -266,8 +266,9 @@ copy if you want stronger identity transfer.
 The H3-Image DiT is a different checkpoint from P-H3-Image and the H3 video models. w4a8 is the 24 GB
 default: it fits 16 MP with about 11 GB headroom. The int8 build (21 GB) is ~2 s faster and slightly
 sharper, but it **changes the composition**, not just the detail — do not compare w4a8 and int8 at a
-fixed seed. bf16 (40 GB) does not fit a 24 GB card. The Qwen3-VL-32B text encoder is already installed
-for H3 video and is reused unchanged. The optional Qwen3.5-9B prompt expander (7.3 GB) is not in the
+fixed seed. Both DiT files go in `models/diffusion_models/minimax/`; the VAE is in `models/vae/`. bf16
+(40 GB) does not fit a 24 GB card. The Qwen3-VL-32B text encoder is already installed for H3 video and
+is reused unchanged. The optional Qwen3.5-9B prompt expander (7.3 GB) is not in the
 manifest; the H3-Image prompt writer covers the hand-written path. `--only h3image` fetches the DiT and
 VAE; add `h3` to also fetch the shared Qwen3-VL-32B text encoder (`--only h3,h3image`). The family ships
 1/2/4-reference edit graphs; the node accepts up to 16.

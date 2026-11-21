@@ -43,11 +43,13 @@ The source graphs were verified before sanitization. The public copies were stat
 
 | Role | File | Size |
 | - | - | - |
-| DiT (default) | `minimax_h3_image_pruned_w4a8.safetensors` | 12.5 GB |
-| DiT (alternative) | `minimax_h3_image_pruned_int8_convrot.safetensors` | 21.0 GB |
+| DiT (default) | `minimax/minimax_h3_image_pruned_w4a8.safetensors` | 12.5 GB |
+| DiT (alternative) | `minimax/minimax_h3_image_pruned_int8_convrot.safetensors` | 21.0 GB |
 | text encoder | `qwen3vl_32b_minimax_h3_int8_convrot.safetensors` (type `minimax`) | 27.1 GB, shared with H3 video |
 | VAE | `minimax_h3_image_vae_fp16.safetensors` | 1.2 GB |
 | prompt expander (optional, not shipped) | `qwen3.5_9b_w4a8_gptq.safetensors` | 7.3 GB |
+
+The two DiT files live in `models/diffusion_models/minimax/`; the VAE lives in `models/vae/`.
 
 w4a8 is the default: it fits 16 MP on 24 GB with room for the text-encoder swap. int8 is ~2 s faster
 and slightly sharper on the same seed, but it **changes the composition**, not just the detail: the two

@@ -1,7 +1,7 @@
 {
   "1": {
     "inputs": {
-      "unet_name": "minimax_h3_image_pruned_w4a8.safetensors",
+      "unet_name": "minimax\\minimax_h3_image_pruned_w4a8.safetensors",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
