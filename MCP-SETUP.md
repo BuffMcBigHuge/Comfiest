@@ -339,6 +339,7 @@ OpenCode v2 uses `mcp.servers` (not server names directly under `mcp`). The curr
     "servers": {
       "comfy-render-8195": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": [
           "C:\\Users\\<you>\\venvs\\comfiest\\Scripts\\comfy-mcp.exe"
         ],
@@ -349,6 +350,7 @@ OpenCode v2 uses `mcp.servers` (not server names directly under `mcp`). The curr
       },
       "comfy-render-8199": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": [
           "C:\\Users\\<you>\\venvs\\comfiest\\Scripts\\comfy-mcp.exe"
         ],
@@ -359,6 +361,7 @@ OpenCode v2 uses `mcp.servers` (not server names directly under `mcp`). The curr
       },
       "comfy-render-8195b": {
         "type": "local",
+        "protocol": "2026-07-28",
         "command": [
           "C:\\Users\\<you>\\venvs\\comfiest\\Scripts\\comfy-mcp.exe"
         ],
@@ -375,12 +378,15 @@ OpenCode v2 uses `mcp.servers` (not server names directly under `mcp`). The curr
 Notes:
 
 - Keep the existing entries; do not paste a second block with the same names.
+- `comfy-mcp` 0.10.0 serves the `2026-07-28` MCP protocol. OpenCode defaults to the legacy
+  handshake, so each entry needs `"protocol": "2026-07-28"`. Without it, `opencode mcp list` reports
+  that the initialize handshake is not accepted even though the executable and comfy-cli are healthy.
 - To pause a server without deleting it, add `"disabled": true` to that entry. OpenCode v2 uses
   `disabled`, not `enabled`.
 - Code Mode is on by default, so tools are grouped under `tools.<server>.<tool>` and dashes in the
   server name are handled by bracket notation: `tools["comfy-render-8195"].server_info()`.
-- Restart OpenCode after editing. `opencode mcp list` shows status; `/mcps` in the TUI connects,
-  disconnects, or authenticates.
+- OpenCode watches this config and reconnects automatically after a save; no restart is required.
+  `opencode mcp list` shows status; `/mcps` in the TUI connects, disconnects, or authenticates.
 
 ### 6.5 ChatGPT desktop app (Codex host)
 
@@ -540,8 +546,9 @@ tools["comfy-render-8195"].job({ action: "queue" })
    - `compatibility.comfy_cli_version` is 1.23.0 (or the version you installed) and `workspace` is the
      local default.
    - `hardware` is the **local** MCP host. Do not use it to decide where the job runs.
-2. **`job({ action: "queue" })`** — an empty queue is normal; an error means the target is not
-   reachable.
+2. **`job({ action: "queue" })`** — inspect recent local job records. A successful response does **not** prove
+   the remote is reachable; comfy-cli can return cached/local state while the target is down. Use the
+   direct health check below as the reachability test.
 3. **Remote health** — from PowerShell:
    `Invoke-RestMethod http://192.0.2.10:8195/system_stats`
    This is the remote's version, VRAM, and package payload. The MCP `system_stats` tool would report
@@ -577,6 +584,8 @@ tools["comfy-render-8195"].job({ action: "queue" })
 | Symptom | Likely cause | Fix |
 | - | - | - |
 | Every tool fails with `comfy` not found | The client environment has no `comfy` on `PATH` | Set `COMFY_BIN` to the absolute `comfy.exe` / `comfy` path. |
+| OpenCode rejects `initialize` or reports the server serves `2026-07-28` | OpenCode defaults to the legacy handshake; comfy-mcp 0.10.0 serves the newer protocol | Add `"protocol": "2026-07-28"` to that server entry, save, and recheck `opencode mcp list`. |
+| MCP is connected but the target's `/system_stats` times out | The remote ComfyUI service is down, not listening, or firewalled | Verify host reachability and the remote service. Do not use local lifecycle tools to repair a remote. |
 | Server starts then exits; no tools | Ran `comfy-mcp` in a terminal, or the client passed no stdio transport | Configure it in the client; do not run it bare. |
 | `server_info` shows an RTX 4090 that is not the render box | `hardware` describes the MCP host | Check `comfy_target`; route on that. |
 | `system_stats` or `free_memory` reports the wrong GPU | These tools are local-only and not redirected | Query `http://<target>/system_stats` directly. |
