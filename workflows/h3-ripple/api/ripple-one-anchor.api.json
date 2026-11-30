@@ -1,0 +1,237 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "minimax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "H3 FL2VA (pruned int8)"
+    }
+  },
+  "2": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "minimax\\pika\\pika_h3_flex_fl2va_v1_bf16.safetensors",
+      "strength_model": 1.0
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Pika H3 Flex LoRA"
+    }
+  },
+  "3": {
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "lora_name": "H3\\minimax_H3_Ripple-v1.safetensors",
+      "strength_model": 1.0
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "H3 Ripple LoRA"
+    }
+  },
+  "4": {
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "attention": "comfy kitchen attention"
+    },
+    "class_type": "ModelAttentionBackend",
+    "_meta": {
+      "title": "Attention backend"
+    }
+  },
+  "5": {
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "H3 text encoder (int8)"
+    }
+  },
+  "6": {
+    "inputs": {
+      "vae_name": "minimax\\minimax_h3_video_vae_fp16.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "H3 video VAE"
+    }
+  },
+  "7": {
+    "inputs": {
+      "video": "example.mp4",
+      "duration": 5.1667,
+      "megapixels": 0.4147,
+      "window_start": 0,
+      "markers": "[{\"id\":1,\"frame\":40,\"edited\":\"\",\"edited_at\":null}]",
+      "crop": "",
+      "allow_upscale": false,
+      "resize_method": "lanczos",
+      "output_width": 0,
+      "output_height": 0
+    },
+    "class_type": "WN_RippleClip",
+    "_meta": {
+      "title": "Ripple Clip"
+    }
+  },
+  "8": {
+    "inputs": {
+      "clip": [
+        "5",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "ripple": [
+        "7",
+        1
+      ],
+      "prompt": "Edit propagation: each edited frame shows exactly how that moment of the video should look after the edit. Apply the same changes to every frame of the clip, before, between and after the edited frames, so the edit stays consistent through the whole video. Keep the guide video's motion, timing, camera movement, composition and all unedited content unchanged.",
+      "edited_anchor_1": [
+        "9",
+        0
+      ]
+    },
+    "class_type": "WN_RippleApply",
+    "_meta": {
+      "title": "Ripple Apply"
+    }
+  },
+  "9": {
+    "inputs": {
+      "image": "example.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Edited anchor (marker 1)"
+    }
+  },
+  "10": {
+    "inputs": {
+      "noise_seed": 123456
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Seed (fixed)"
+    }
+  },
+  "11": {
+    "inputs": {
+      "sampler_name": "lcm"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "lcm"
+    }
+  },
+  "12": {
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 6,
+      "denoise": 1,
+      "model": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "H3 sampling"
+    }
+  },
+  "13": {
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "conditioning": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Guider (CFG 1)"
+    }
+  },
+  "14": {
+    "inputs": {
+      "noise": [
+        "10",
+        0
+      ],
+      "guider": [
+        "13",
+        0
+      ],
+      "sampler": [
+        "11",
+        0
+      ],
+      "sigmas": [
+        "12",
+        0
+      ],
+      "latent_image": [
+        "8",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Sample"
+    }
+  },
+  "15": {
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "16": {
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "ripple": [
+        "7",
+        1
+      ],
+      "save": "shot + comparison",
+      "filename_prefix": "COMFY_WORKFLOWS/RIPPLE_EDIT",
+      "show_anchor_markers": false
+    },
+    "class_type": "WN_RippleOutput",
+    "_meta": {
+      "title": "Ripple Output"
+    }
+  }
+}

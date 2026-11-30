@@ -112,6 +112,9 @@ lens/medium, physical plausibility, and "visible, not implied".
 ## Editing
 
 - `<Picture 1>` is the one being edited; later pictures supply identity, props, materials or composition.
+- **H3 Ripple anchors are painted with this graph.** Extract the marker frame from the clip, run this
+  edit at the clip's aspect (960×1728 for 9:16), keep the change local, then feed the result to
+  `../h3-ripple/SKILL.md`.
 - **Describe the finished image**, not the operation, and state what is preserved: same pose, same fur,
   same position and scale, same camera angle.
 - **Local attribute changes work well** — a garment colour, an object swapped, a material changed — and

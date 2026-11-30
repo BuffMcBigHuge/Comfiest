@@ -211,6 +211,11 @@ python scripts/wait_job.py <prompt_id> --url http://<host>:<port> --timeout 3600
 Success is `status.status_str == "success"` and an `outputs` block. A queue that still lists the job
 means it is not done. Do not resubmit because a poll failed; check `/queue` and `/history` first.
 
+**A submitted prompt that never appears in `/history` means the server restarted, not that it is slow.**
+The queue is empty and there is no history entry even after the normal wait. Restart ComfyUI and resubmit;
+retrying blindly on an idle queue just repeats the loss. A restart also clears `/history`, so collect
+each window as it finishes instead of batching collection at the end.
+
 ## 8. Collect the outputs
 
 Try `fetch_outputs` first:

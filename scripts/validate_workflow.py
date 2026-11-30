@@ -73,7 +73,9 @@ LINK_ONLY_TYPES = frozenset(
 # VideoHelperSuite combiner. Do not enumerate save formats here — SaveAudioAdvanced,
 # SaveAudioMP3 and SaveAudioOpus are all matched by the prefix rule.
 STATIC_OUTPUT_PREFIXES = ("Save", "Preview")
-STATIC_OUTPUT_CLASSES = frozenset({"VHS_VideoCombine", "VHS_VideoCombineFFmpeg"})
+STATIC_OUTPUT_CLASSES = frozenset(
+    {"VHS_VideoCombine", "VHS_VideoCombineFFmpeg", "WN_RippleOutput"}
+)
 
 
 def is_output_class(class_type: str, object_info: dict | None = None) -> bool:
@@ -119,6 +121,8 @@ def is_link(value) -> bool:
 
 def is_loader(class_type: str) -> bool:
     """Loader nodes take a filename where every other node takes a link."""
+    if class_type in {"WN_RippleClip", "WN_LoadVideo"}:
+        return True
     return class_type.startswith(("Load", "VHS_Load"))
 
 

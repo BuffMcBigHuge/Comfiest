@@ -62,11 +62,14 @@
 >   and weather/setting changes, driven by painted frames; source motion, camera and soundtrack are kept.
 >   [Swap](workflows/viggle-remake/api/viggle-remake-swap.api.json),
 >   [edit](workflows/viggle-remake/api/viggle-remake-edit.api.json)
+> - **Carry one edited frame through a shot** — H3 Ripple: repaint a single frame and the LoRA propagates
+>   that change across all 124 frames, before and after the anchor, keeping motion and soundtrack.
+>   [Ripple](workflows/h3-ripple/api/ripple-one-anchor.api.json)
 > - **Looping videos** — seamless 154-frame H3 loops with synchronized audio and a ×2 seam check,
 >   built on the [MiniMax H3 base](https://huggingface.co/Comfy-Org/MiniMax-H3).
 >   [Perfect loop](workflows/minimaxh3/api/perfect-loop-minimax-h3.api.json)
 >
-> These are brand-new innovations in the MiniMax H3 ecosystem, and Comfiest supports all seven.
+> These are brand-new innovations in the MiniMax H3 ecosystem, and Comfiest supports all eight.
 
 Comfiest packages the parts of an AI production pipeline that normally live in someone's head:
 model routing, workflow templates, hardware limits, submission loops, output provenance, and the
@@ -83,6 +86,7 @@ Built for the [Comfy Org Open Source Higgsfield](https://comfy.org/open-source-h
 | **Music** | YuE2 3B, MiniMax Music 3 |
 | **Video from text or references** | MiniMax H3 — Pika H3 Flex 6-step default, fastvideo variants, 1–2 pictures, video/audio references, forced lip-sync, character swap |
 | **Video recast / edit** | Viggle Remake — H3 LoRA pair for character swaps, object removal, and setting/weather changes |
+| **Edit one part of a shot** | H3 Ripple — repaint 1–2 frames; the LoRA carries it across the whole shot |
 | **Video with joint audio** | LTX-2.5 22B distilled — text, identity reference, or first frame |
 | **Video upscale / restoration** | RelayVSR X2 — one-step pixel-space 2×; ReCaVSR X4 — one-step streaming 4× with audio passthrough |
 | **2K upscale / refine** | MiniMax H3 refiner — latent-space t2v/v2v upscale to 2560×1440, with 2-step re-synthesis or 3-step IC fidelity |
@@ -116,17 +120,19 @@ If your agent supports skills:
 - Copy `skills/SKILL.md` to `<client-skills>/comfiest/SKILL.md` for the umbrella rules and routing.
 - Copy `skills/minimaxh3/`, `skills/minimaxh3-pika/`, `skills/minimaxh3-character-replace/`,
   `skills/minimaxh3-upscale/`, `skills/minimaxh3-perfect-loop/`, `skills/ltx2-5/`, `skills/relayvsr/`,
-  `skills/ph3-image/`, `skills/h3-image/`, `skills/recavsr/`, `skills/viggle-remake/`, `skills/sam3/`, `skills/prompt-writing/`, `skills/workflow-development/`, and
-  `skills/fish-audio-drama3/` as sibling skill directories if your client discovers each skill
-  separately. `skills/prompt-writing/` contains eight family skills; copy its child directories
-  individually if your client requires a flat layout.
+  `skills/ph3-image/`, `skills/h3-image/`, `skills/recavsr/`, `skills/viggle-remake/`,
+  `skills/h3-ripple/`, `skills/sam3/`, `skills/prompt-writing/`,
+  `skills/workflow-development/`, and `skills/fish-audio-drama3/` as sibling skill directories if your
+  client discovers each skill separately. `skills/prompt-writing/` contains eight family skills; copy
+  its child directories individually if your client requires a flat layout.
 
 The umbrella carries the hard rules and routing; the subskills carry family and recipe detail.
 
 ## What your agent gets
 
 - **Routing that respects hardware.** Krea/Flux/MOSS/H3-Image for images, YuE2/Music 3 for songs,
-  Drama 3 for speech, MiniMax H3/Pika for video, 2K refine, 4× upscale, recast/edit, and seamless loops.
+  Drama 3 for speech, MiniMax H3/Pika for video, 2K refine, 4× upscale, recast/edit, anchor-edit
+  propagation, and seamless loops.
   Heavy models are called out before they blow up a 24 GB card.
 - **Workflow templates that actually run.** UI files for ComfyUI, pre-slimmed `api/*.api.json`
   mirrors for MCP execution, and conversion notes for the frontend-only nodes that break API runs.
@@ -216,6 +222,7 @@ host:
 | RelayVSR | `example.mp4` | Upload the source clip; output is 2× its size and keeps its audio. |
 | ReCaVSR | `example.mp4` | Upload the source clip; output is 4× its size and keeps its audio and frame rate. |
 | Viggle Remake | `example.mp4` + `example.png` | Upload a 24 fps source clip and one painted reference frame; both modes default to `example.*`. |
+| H3 Ripple | `example.mp4` + `example.png` | Upload a 24 fps source clip and the repainted marker frame; set the marker to the frame you painted. |
 | IC 2K refiner | `example.mp4` | Upload a Pika H3 Flex 1344×768 draft; the graph refines it to 2K and muxes its audio. |
 | H3-Image edit | `example.png` | Upload the source picture and each reference; every image slot defaults to `example.png`. |
 | P-H3-Image edit | `example.png` | Upload the subject plus 3–4 references; every image slot defaults to `example.png`. |
@@ -246,6 +253,7 @@ host:
 | Video 2× upscale | RelayVSR X2 | [RelayVSR workflow](workflows/relayvsr/api/video-upscale-relayvsr-x2.api.json) | pixel-space 2×; audio passthrough; 24/48 fps sources |
 | Video 4× upscale | ReCaVSR X4 | [ReCaVSR workflow](workflows/recavsr/api/video-upscale-recavsr-x4.api.json) | one-step streaming; 16.9 MP on 24 GB; audio + fps preserved |
 | Video recast / edit | Viggle Remake | [Swap](workflows/viggle-remake/api/viggle-remake-swap.api.json), [edit](workflows/viggle-remake/api/viggle-remake-edit.api.json) | H3 LoRA pair; 1 painted ref; 480p; audio carried |
+| Carry one edit through a shot | H3 Ripple | [1 anchor](workflows/h3-ripple/api/ripple-one-anchor.api.json), [2 anchors](workflows/h3-ripple/api/ripple-two-anchor.api.json), [UI](workflows/h3-ripple/h3-ripple-simple.json) | repaint 1–2 frames; 124/124 frames; 480p; audio carried |
 
 MiniMax H3 is the video workhorse: text-to-video, 1–2 picture references, video/audio references,
 forced-audio lip-sync, and character replacement. See
@@ -280,6 +288,7 @@ Music 3, and Drama 3; the index maps each to its workflow.
 │   ├── relayvsr/SKILL.md              # RelayVSR X2 video upscale
 │   ├── recavsr/SKILL.md               # ReCaVSR X4 streaming video upscale
 │   ├── viggle-remake/SKILL.md         # Viggle Remake H3 recast/edit LoRAs
+│   ├── h3-ripple/SKILL.md             # H3 Ripple anchor-edit propagation
 │   ├── ph3-image/SKILL.md             # P-H3-Image multi-ref edit + T2I
 │   ├── h3-image/SKILL.md              # MiniMax-H3-Image 4–16 MP T2I + edit
 │   ├── sam3/SKILL.md                  # native masking family
@@ -293,7 +302,7 @@ Music 3, and Drama 3; the index maps each to its workflow.
 │   ├── wait_job.py          # poll /history when the MCP wait fails
 │   ├── fetch_output.py      # download outputs when fetch_outputs fails
 │   └── comfy_api.py         # shared /history lookup with the ?max_items fallback
-├── workflows/               # 78 workflow templates
+├── workflows/               # 81 workflow templates
 │   ├── *.json
 │   ├── fishdrama3/          # TTS base + variants
 │   ├── h3-image/            # MiniMax-H3-Image T2I and edit
@@ -303,6 +312,7 @@ Music 3, and Drama 3; the index maps each to its workflow.
 │   ├── relayvsr/            # RelayVSR X2 video upscale
 │   ├── sam3/                # native image/video matte graphs
 │   ├── viggle-remake/       # Viggle Remake swap/edit graphs
+│   ├── h3-ripple/           # H3 Ripple anchor-edit graphs
 │   └── minimaxh3/           # H3 base, UI variants, api/ mirrors
 └── work/                    # writable agent workspace (not required to run)
     ├── inbox/  scratch/  uploads/  outputs/
@@ -331,7 +341,8 @@ This repository is the sanitized public edition of a working production suite:
 - Non-functional LoRAs (character, style, anatomy, adult-oriented) were removed. The surviving LoRAs
   are functional: MiniMax H3 turbo adapters (v1.2 and 4–8 step), Pika H3 Flex fl2va/ref2va, the 2K
   re-synthesis refiner, the rank-21 IC fidelity adapter, the LMS sharpener, the Viggle Remake
-  swap/edit adapters, the LTX Best-FaceID identity LoRA, and the MOSS-Image DMD sampler.
+  swap/edit adapters, the H3 Ripple adapter, the LTX Best-FaceID identity LoRA, and the MOSS-Image DMD
+  sampler.
 - Every baked-in prompt was replaced with a neutral demo prompt (fox-themed for t2v). Reference
   image, video, and audio names were genericized to `example.*`.
 - UI workflows were conversion-validated against a live ComfyUI target. Seven API graphs have since
@@ -348,8 +359,8 @@ fork rather than editing the shipped template.
 - `comfy-cli` + `comfy-mcp` (Python 3.12 tested).
 - Node packs: the full set is installed by [`COMFY-SETUP.md`](COMFY-SETUP.md) — rgthree, RES4LYF,
   WAS, Easy-Use, various, KJNodes, VideoHelperSuite, Drama3, krea2edit, Conditioning Rebalance,
-  PlagueKind, Context-Loop, BFSNodes, RelayVSR, ReCaVSR, Viggle Remake, Fill-Nodes, Spectrum, Impact
-  Pack, and Depth-Anything-TensorRT.
+  PlagueKind, Context-Loop, BFSNodes, RelayVSR, ReCaVSR, Viggle Remake, WepeNerd (H3 Ripple),
+  Fill-Nodes, Spectrum, Impact Pack, and Depth-Anything-TensorRT.
   Optional: Frame-Interpolation (the H3 graphs use Fill-Nodes `FL_RIFE`), the latent upscaler, and
   ComfyUI-GGUF (legacy GGUF graphs only).
 - Models: Krea 2 Turbo/Edit, Flux.2 Klein 9B + Qwen3-8B fp8mixed, MOSS-Image, MiniMax-H3-Image w4a8 +
@@ -357,7 +368,7 @@ fork rather than editing the shipped template.
   YuE2 3B, MiniMax Music 3, Fish Audio Drama 3, MiniMax H3 fastvideo stack + Pika H3 Flex adapters +
   2K re-synthesis refiner/upscaler + rank-21 IC fidelity LoRA and the loop Turbo adapter, LTX-2.5 22B
   distilled + Gemma 4 12B + Best-FaceID identity LoRA, RelayVSR X2, ReCaVSR X4, Viggle Remake swap/edit
-  LoRAs, SAM3 segmentation. Exact filenames live in the workflow sections of
+  LoRAs, the H3 Ripple LoRA, SAM3 segmentation. Exact filenames live in the workflow sections of
   [`skills/SKILL.md`](skills/SKILL.md); verify each host with `/object_info/<LoaderClass>` option
   lists. `/models/<folder>` can return an empty body even when the model is installed.
   The full download list, Hugging Face locations, and folder layout are in

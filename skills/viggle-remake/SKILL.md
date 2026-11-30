@@ -14,6 +14,10 @@ to four **painted frames** plus a six-section H3 prompt.
 The public graphs use the existing H3 `fl2va` pruned int8 base, so no new checkpoint is needed — only
 the two 3.5 GiB LoRAs and the node pack.
 
+For a single prop, garment, object removal or weather change, use **H3 Ripple**
+([`../h3-ripple/SKILL.md`](../h3-ripple/SKILL.md)): it needs no prompt describing the change and is more
+controllable when the edit can be painted. Viggle is the whole-character recast tool.
+
 ## Files
 
 Files live in `../../workflows/viggle-remake/`.

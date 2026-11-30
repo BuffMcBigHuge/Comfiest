@@ -117,6 +117,10 @@ MODELS = [
     ("viggle", "Viggle/Viggle-Remake", "comfyui/viggle_remake_edit_comfyui.safetensors",
      "models/loras/minimax/viggle_remake_edit_comfyui.safetensors", 3.8, False),
 
+    # H3 Ripple (carry one edited anchor frame through a shot)
+    ("ripple", "WepeNerd/H3_Ripple", "minimax_H3_Ripple-v1.safetensors",
+     "models/loras/H3/minimax_H3_Ripple-v1.safetensors", 0.3, False),
+
     # LTX-2.5 (22B distilled, joint video + audio)
     ("ltx", "Lightricks/LTX-2.5",
      "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",

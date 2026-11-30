@@ -20,7 +20,7 @@ one target for its lifetime.
 | `README.md` | Project overview, quick start, model list, and contribution guide. |
 | `COMFY-SETUP.md` | Install ComfyUI, custom nodes, models, and the TensorRT depth engine. |
 | `skills/SKILL.md` | This file: rules, routing, operating loop, and findings. |
-| `skills/*/SKILL.md` | Family and recipe subskills (MiniMax H3, H3-Image, P-H3-Image, Viggle Remake, ReCaVSR, LTX-2.5, character replacement, Fish Audio). |
+| `skills/*/SKILL.md` | Family and recipe subskills (MiniMax H3, H3-Image, P-H3-Image, Viggle Remake, H3 Ripple, ReCaVSR, LTX-2.5, character replacement, Fish Audio). |
 | `MCP-SETUP.md` | MCP transport, installation, client registration, and target setup. |
 | `scripts/` | `install_nodes.py`, `download_models.py` for machine setup. |
 | `workflows/` | Workflow templates; usage notes live in `skills/`. |
@@ -28,12 +28,14 @@ one target for its lifetime.
 | `LICENSE` | MIT license for this repository. |
 
 `workflows/minimaxh3/`, `workflows/h3-image/`, `workflows/ltx/`, `workflows/relayvsr/`,
-`workflows/recavsr/`, `workflows/viggle-remake/`, `workflows/ph3-image/`, `workflows/sam3/`, and
+`workflows/recavsr/`, `workflows/viggle-remake/`, `workflows/h3-ripple/`, `workflows/ph3-image/`,
+`workflows/sam3/`, and
 `workflows/fishdrama3/` are workflow-family subdirectories. Their usage notes live in
 `skills/minimaxh3/`, `skills/minimaxh3-pika/`, `skills/minimaxh3-character-replace/`,
 `skills/minimaxh3-upscale/`, `skills/minimaxh3-perfect-loop/`, `skills/h3-image/`, `skills/ltx2-5/`,
-`skills/relayvsr/`, `skills/recavsr/`, `skills/viggle-remake/`, `skills/ph3-image/`, `skills/sam3/`,
-`skills/workflow-development/`, `skills/prompt-writing/`, and `skills/fish-audio-drama3/`.
+`skills/relayvsr/`, `skills/recavsr/`, `skills/viggle-remake/`, `skills/h3-ripple/`, `skills/ph3-image/`,
+`skills/sam3/`, `skills/workflow-development/`, `skills/prompt-writing/`, and
+`skills/fish-audio-drama3/`.
 `work/` is the only writable area of the repository.
 
 ```text
@@ -60,6 +62,7 @@ one target for its lifetime.
 │   ├── relayvsr/SKILL.md
 │   ├── recavsr/SKILL.md
 │   ├── viggle-remake/SKILL.md
+│   ├── h3-ripple/SKILL.md
 │   ├── ph3-image/SKILL.md
 │   ├── h3-image/SKILL.md
 │   ├── sam3/SKILL.md
@@ -75,6 +78,7 @@ one target for its lifetime.
 │   ├── relayvsr/                   # RelayVSR X2 video upscale
 │   ├── recavsr/                    # ReCaVSR X4 streaming video upscale
 │   ├── viggle-remake/              # H3 recast/edit LoRA pair
+│   ├── h3-ripple/                  # H3 Ripple anchor-edit graphs
 │   ├── sam3/                       # native image/video matte graphs
 │   └── minimaxh3/                  # H3 base, UI variants, api/ mirrors
 └── work/                           # writable workspace; see Working directory
@@ -105,8 +109,9 @@ directory) and reuse that absolute prefix for the session.
   `charreplace-*` API workflows, the four `upscale-*` API workflows, the three `sam3-*` API
   workflows, the three `pika-h3-*` API workflows, the three `image2image-fluxklein-{2,3,4}ref.json`
   additions, the three `ltx2-5-*` API workflows, the five H3-Image API graphs, the RelayVSR UI/API
-  pair, the ReCaVSR UI/API pair, the Viggle Remake UI/API pairs, the P-H3-Image UI/API additions, and
-  `perfect-loop-minimax-h3.api.json` are maintained rather than one-off templates.
+  pair, the ReCaVSR UI/API pair, the Viggle Remake UI/API pairs, the H3 Ripple UI/API additions,
+  the P-H3-Image UI/API additions, and `perfect-loop-minimax-h3.api.json` are maintained rather
+  than one-off templates.
   Edit them only on an explicit user request.
 - **Markdown documentation lives in `skills/`.** Inventory and usage notes belong in this file or in
   the family/recipe subskills (`skills/minimaxh3/`, `skills/minimaxh3-character-replace/`,
@@ -244,6 +249,7 @@ explicit approval.
 | Video 2× upscale | RelayVSR X2 | `workflows/relayvsr/api/video-upscale-relayvsr-x2.api.json` | pixel-space 2×; audio passthrough |
 | Video 4× upscale | ReCaVSR X4 | `workflows/recavsr/api/video-upscale-recavsr-x4.api.json` | one-step streaming; 4× trained; audio and fps preserved |
 | Video recast / edit | Viggle Remake | `workflows/viggle-remake/api/viggle-remake-{swap,edit}.api.json` | H3 LoRA pair; 1–4 painted refs; 480p; audio carried |
+| Edit one part of a shot | H3 Ripple | `workflows/h3-ripple/api/ripple-{one,two}-anchor.api.json` | repaint 1–2 frames; carries 124/124; 480p; audio carried |
 | 2K upscale / refine | MiniMax H3 + refiner | `workflows/minimaxh3/api/upscale-*.api.json` | t2v/v2v latent upscale; 2-step re-synthesis or 3-step IC fidelity; 2560×1440 |
 | Seamless video loop | MiniMax H3 Perfect Loop | `workflows/minimaxh3/api/perfect-loop-minimax-h3.api.json` | 154 f / 6.42 s; audio included; ×2 seam check |
 | Image or video matte | SAM3 (native) | `workflows/sam3/api/*.api.json` | text-prompted luma matte; image, video, tracker |
@@ -282,9 +288,9 @@ How to use the table:
 Routing constraints:
 
 - One job at a time per target. Krea/Flux/MOSS/H3-Image are light per image; Music 3, MiniMax H3,
-  the 2K upscale path, the perfect loop, LTX-2.5, RelayVSR, ReCaVSR, and Viggle Remake are heavy;
-  Drama 3 is heavy on system RAM. H3-Image still pays the 27 GB text-encoder swap on the first run of a
-  process.
+  the 2K upscale path, the perfect loop, LTX-2.5, RelayVSR, ReCaVSR, Viggle Remake, and H3 Ripple are
+  heavy; Drama 3 is heavy on system RAM. H3-Image still pays the 27 GB text-encoder swap on the first
+  run of a process.
 - The workflow JSON is the final authority on node IDs and model filenames. The family sections call
   out known traps: dead branches, decoy LoRA loaders, optional files that are not installed.
 - To build or adapt a graph, use [`workflow-development/SKILL.md`](workflow-development/SKILL.md).
@@ -1025,6 +1031,33 @@ driven by one to four painted frames plus a six-section H3 prompt.
 
 Full settings, prompt template, results, and gotchas: [`viggle-remake/SKILL.md`](viggle-remake/SKILL.md).
 
+### H3 Ripple — carry one edited frame through a shot
+
+H3 Ripple is a 298 MB LoRA for MiniMax H3 **FL2VA** plus the `ComfyUI-WepeNerd` node pack. Repaint one
+or two frames of an existing clip and the LoRA carries that edit through the shot, keeping motion,
+camera, timing and the source audio. There is **no prompt describing the change** — the picture is the
+instruction.
+
+- `workflows/h3-ripple/` has a UI file and two API graphs (one anchor, two anchors). It reuses the
+  `fl2va` pruned int8 base and the Pika Flex fl2va adapter; the only new weight is
+  `models/loras/H3/minimax_H3_Ripple-v1.safetensors`.
+- Stack is fixed: Pika Flex 1.0 → Ripple 1.0 → `ModelAttentionBackend`, `lcm`, 6 steps, `simple`,
+  CFG 1. Do not add the fastvideo/turbo stack.
+- `WN_RippleClip`: `markers` is a **JSON string**, `frame` is 0-based (`40` = 41st). `duration` snaps to
+  `17n+5` (5.1667 s = 124 frames). `megapixels` 0.4147 matches 480×864.
+- `edited_anchor_N` binds marker ID N. The node checks the anchor against its marked frame and prints
+  `frames 41 ✓` (or `?`) before rendering.
+- One anchor is enough for a 5 s shot; two are equivalent, not better, unless the object changes size or
+  leaves frame.
+- All five tested edits held for **124/124 frames**: garment material, object removal, whole-subject
+  recast, global snowfall, and a 1 MP run. Object removal is the strongest case.
+- 480p is the 24 GB setting (63–75 s per window); 1 MP is ~3× (201 s). Repaint each anchor with the
+  H3-Image edit graph at the clip's aspect.
+- Gotchas: the whole window is re-diffused (background can drift); output is 2 px smaller; fast motion
+  and occlusion are the failure modes; a prompt that never lands in `/history` means a server restart.
+
+Full contract, anchor recipe, results, and gotchas: [`h3-ripple/SKILL.md`](h3-ripple/SKILL.md).
+
 ### MiniMax-H3-Image — native 4–16 MP T2I and editing
 
 MiniMax-H3-Image is Comfy-Org's 33.1B H3 image model: the H3 architecture without the audio branch,
@@ -1321,6 +1354,11 @@ Before production:
 | Viggle `short_edge 736` stalls for tens of minutes | 1280×736 does not fit the pruned-int8 + LoRA stack on 24 GB | Render at 480p (`short_edge=480`), then upscale with ReCaVSR/RelayVSR. |
 | Viggle rejects the source or renders the wrong length | Source is not 24 fps or not `17n+5` frames | Use 124/141/…/345 frames at 24 fps; the public graph uses 124. |
 | Viggle output is silent | The source had no audio | The soundtrack is carried, not generated; supply a source with audio. |
+| `WN_RippleClip` / `WN_RippleApply` missing | `ComfyUI-WepeNerd` not installed or not restarted | Install the pack, restart, verify `/object_info/WN_RippleClip`. |
+| Ripple anchor is flagged `?` | The anchor is not the frame its marker points at | Paint the exact frame, keep the clip's aspect, re-upload. |
+| Ripple edit drifts into the background | The whole window is re-diffused, not masked | Review the comparison; pick an anchor where the change is isolated. |
+| Ripple output is 2 px smaller | `WN_RippleClip` trims to a content rect on the model grid | Do not assume pixel-identical geometry when compositing. |
+| A submitted prompt never appears in `/history` | The ComfyUI server restarted and swallowed the prompt | Restart, then resubmit; do not retry blindly on an idle queue. |
 | P-H3-Image `PH3ImageConditioning` missing | ComfyUI is older than 0.44.0 | Update ComfyUI; verify `/object_info/PH3ImageConditioning`. |
 | P-H3-Image OOM | bf16/int8 set or 8 MP on 24 GB | Use the w4a8 diffusion/encoder/upsampler/VAE set; 4 MP is the tested size. |
 | P-H3-Image ignores a reference | A slot is unset or the prompt does not bind `<Picture N>` | Set every image slot; name the subject/setting/garment/prop per picture. |
@@ -1382,7 +1420,7 @@ This file is the repository's operating skill. Keep it portable and current.
   `comfyui-easy-use`, `comfyui-various`, `ComfyUI-KJNodes`, `ComfyUI-VideoHelperSuite`,
   `ComfyUI-Drama3`, `comfyui-krea2edit`, `ComfyUI-ConditioningKrea2Rebalance`,
   `comfyui-plaguekind-nodes`, `ComfyUI-MiniMaxH3-Context-Loop`, `ComfyUI-BFSNodes`,
-  `Comfyui-Relay-VSR`, `ComfyUI-ReCaVSR`, `ComfyUI-Viggle-Remake`, `ComfyUI_Fill-Nodes`,
+  `Comfyui-Relay-VSR`, `ComfyUI-ReCaVSR`, `ComfyUI-Viggle-Remake`, `ComfyUI-WepeNerd`, `ComfyUI_Fill-Nodes`,
   `ComfyUI-Spectrum-MiniMax-H3`, `ComfyUI-Impact-Pack`,
   `ComfyUI-Depth-Anything-Tensorrt`.
   Optional: `ComfyUI-Frame-Interpolation` (the H3 graphs use Fill-Nodes `FL_RIFE`), the latent
@@ -1397,6 +1435,9 @@ This file is the repository's operating skill. Keep it portable and current.
 - Viggle Remake needs `ComfyUI-Viggle-Remake` (installed from the HF repo's `comfyui/` folder; no pip
   deps) and `models/loras/minimax/viggle_remake_{swap,edit}_comfyui.safetensors`. It reuses the H3
   `fl2va` int8 base, Qwen3-VL encoder, and video/audio VAEs.
+- H3 Ripple needs `ComfyUI-WepeNerd` (MIT, GitHub only; requirements `Pillow`, `numpy`, `scipy`, `av`)
+  and `models/loras/H3/minimax_H3_Ripple-v1.safetensors`. It reuses the H3 `fl2va` int8 base, the Pika
+  Flex fl2va adapter, the Qwen3-VL encoder, and the H3 video VAE.
 - P-H3-Image needs ComfyUI 0.44.0+ and its w4a8 model set; no custom pack or LoRA.
 - MiniMax-H3-Image needs ComfyUI 0.45.0+ and its w4a8 DiT + image VAE + the shared Qwen3-VL-32B
   encoder; no custom pack or LoRA.
@@ -1422,6 +1463,7 @@ This file is the repository's operating skill. Keep it portable and current.
 - `skills/relayvsr/SKILL.md` — RelayVSR X2 2× video upscale and audio passthrough.
 - `skills/recavsr/SKILL.md` — ReCaVSR X4 one-step streaming 4× video upscale and audio passthrough.
 - `skills/viggle-remake/SKILL.md` — Viggle Remake H3 LoRA pair for recasting and editing clips.
+- `skills/h3-ripple/SKILL.md` — H3 Ripple anchor-edit propagation across a shot.
 - `skills/ph3-image/SKILL.md` — P-H3-Image native T2I and multi-reference edits.
 - `skills/h3-image/SKILL.md` — MiniMax-H3-Image native 4–16 MP T2I and reference editing.
 - `skills/sam3/SKILL.md` — native SAM3 image/video mattes, prompt grammar, and alpha compositing.

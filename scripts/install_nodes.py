@@ -50,6 +50,7 @@ NODES = [
     ("ComfyUI-ReCaVSR", "https://github.com/PedroMarinhoDev/ComfyUI-ReCaVSR.git", False, False),
     ("ComfyUI-Viggle-Remake",
      "hf:Viggle/Viggle-Remake:comfyui/ComfyUI-Viggle-Remake", False, False),
+    ("ComfyUI-WepeNerd", "https://github.com/WepeNerd/ComfyUI-WepeNerd.git", False, False),
     ("Comfyui_Minimax_h3_latent_Upscaler",
      "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler.git", False, True),
 ]

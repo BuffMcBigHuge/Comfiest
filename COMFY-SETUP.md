@@ -17,10 +17,10 @@ refiner uses 0.44's core `BlockSparseAttention`, `ModelAttentionBackend`, `Comfy
 
 1. ComfyUI (latest stable) + a Python 3.12 environment.
 2. PyTorch built for CUDA 13.0 (required by the `int8_convrot` checkpoints).
-3. 20 required custom-node packs (plus 3 optional), including the MiniMax H3 compatibility/acceleration
+3. 21 required custom-node packs (plus 3 optional), including the MiniMax H3 compatibility/acceleration
 
    nodes.
-4. About 345 GB of model files, downloaded from Hugging Face into the right folders.
+4. About 343 GB of model files, downloaded from Hugging Face into the right folders.
 5. A TensorRT depth engine for the character-replacement workflows.
 6. Optionally, the `comfy-mcp` bridge from [`MCP-SETUP.md`](MCP-SETUP.md) so an agent can submit jobs.
 
@@ -146,6 +146,7 @@ python scripts/install_nodes.py --comfyui "$COMFYUI" --include-optional  # optio
 | `Comfyui-Relay-VSR`                               | <https://github.com/bbaudio-2025/Comfyui-Relay-VSR>                | `RelayVSRModelLoader`, `RelayVSRUpscale`                                                                                                                 | RelayVSR X2 video super-resolution.                                                                   |
 | `ComfyUI-ReCaVSR`                                 | <https://github.com/PedroMarinhoDev/ComfyUI-ReCaVSR>               | `ReCaVSRLoader`, `ReCaVSRUpscale`                                                                                                                        | ReCaVSR X4 streaming video super-resolution; GPL-3.0; installs `triton` and `opencv-python-headless`. |
 | `ComfyUI-Viggle-Remake`                           | <https://huggingface.co/Viggle/Viggle-Remake> (`comfyui/`)          | `RemakeConditioning`, `RemakeNoise`, `RemakeKeyframeUntil`, `RemakePrefix`                                                                                | H3 recast/edit LoRA nodes; Apache-2.0; fetched from HF, no pip deps; restart required.                 |
+| `ComfyUI-WepeNerd`                                | <https://github.com/WepeNerd/ComfyUI-WepeNerd>                     | `WN_RippleClip`, `WN_RippleApply`, `WN_RippleOutput`                                                                                                      | H3 Ripple anchor-edit propagation; MIT; installs `Pillow`, `numpy`, `scipy`, `av`; restart required.  |
 | `ComfyUI_Fill-Nodes`                              | <https://github.com/filliptm/ComfyUI_Fill-Nodes>                   | `FL_RIFE`                                                                                                                                                | Frame interpolation to 48 fps.                                                                        |
 | `ComfyUI-Spectrum-MiniMax-H3`                     | <https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3>            | `SpectrumApplyMiniMaxH3`                                                                                                                                 | H3 sampler acceleration.                                                                              |
 | `ComfyUI-Impact-Pack`                             | <https://github.com/ltdrdata/ComfyUI-Impact-Pack>                  | `ImpactSwitch`                                                                                                                                           | Switch used in the H3 graph.                                                                          |
@@ -257,6 +258,7 @@ Paths are relative to `ComfyUI/`. Sizes are approximate.
 | H3 loop | <https://huggingface.co/HAOOOOOOO51/Minimax_h3_fl2v_lightx2v_turbo_4to8step_v0.1-v1.0_768p_v4_step600_dareties_fro095_pruned> | `minimax_h3_fl2v_lightx2v_turbo_4to8step_v0.1-v1.0_768p_v4_step600_dareties_fro095_pruned.safetensors` | `models/loras/minimax/minimax_h3_fl2v_lightx2v_v0.1_dareties_v4_step600_comfy_fro_fulladaln.safetensors` | 0.9 GB |
 | Viggle Remake | <https://huggingface.co/Viggle/Viggle-Remake> | `comfyui/viggle_remake_swap_comfyui.safetensors` | `models/loras/minimax/viggle_remake_swap_comfyui.safetensors` | 3.8 GB |
 | Viggle Remake | <https://huggingface.co/Viggle/Viggle-Remake> | `comfyui/viggle_remake_edit_comfyui.safetensors` | `models/loras/minimax/viggle_remake_edit_comfyui.safetensors` | 3.8 GB |
+| H3 Ripple | <https://huggingface.co/WepeNerd/H3_Ripple> | `minimax_H3_Ripple-v1.safetensors` | `models/loras/H3/minimax_H3_Ripple-v1.safetensors` | 0.3 GB |
 | SAM3 | <https://huggingface.co/Comfy-Org/sam3.1> | `checkpoints/sam3.1_multiplex_fp16.safetensors` | `models/checkpoints/sam3.1_multiplex_fp16.safetensors` | 1.7 GB |
 | Optional | <https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA> | `h3_character_swap_v1.5.safetensors` | `models/loras/minimax/h3_character_swap_v1.5.safetensors` | 0.2 GB |
 
@@ -283,6 +285,12 @@ video/audio VAEs. Use `LoraLoaderBypassModelOnly` (core), not the merge loader. 
 124 frames at `short_edge=480`; 1280×736 does not fit the pruned-int8 + LoRA stack on 24 GB. The node
 pack is fetched from the HF repo's `comfyui/` folder; restart ComfyUI after installing. `--only viggle`
 fetches the two LoRAs; add `h3` for the shared base/VAEs/encoder (`--only h3,viggle`).
+
+H3 Ripple adds one 0.3 GB LoRA in `models/loras/H3/`: it reuses the H3 `fl2va` int8 base, the Pika Flex
+fl2va adapter, the Qwen3-VL encoder, and the H3 video VAE. The fixed stack is Pika Flex 1.0 → Ripple 1.0
+→ `ModelAttentionBackend`, `lcm`, 6 steps, CFG 1; do not add the fastvideo/turbo stack. `WN_RippleClip`
+reads its video by filename from the target's `input/`, so `example.mp4` must be staged first.
+`--only ripple` fetches the LoRA; add `h3` for the shared models (`--only h3,ripple`).
 
 `sheetsage2_bf16.safetensors` is YuE2's audio encoder companion. The YuE2 node loads it internally, so
 it does not appear as a workflow widget; keep it even though a JSON search will not find the filename.
@@ -438,6 +446,8 @@ curl "http://127.0.0.1:8188/object_info/ReCaVSRLoader"
 curl "http://127.0.0.1:8188/object_info/ReCaVSRUpscale"
 curl "http://127.0.0.1:8188/object_info/RemakeConditioning"
 curl "http://127.0.0.1:8188/object_info/RemakeNoise"
+curl "http://127.0.0.1:8188/object_info/WN_RippleClip"
+curl "http://127.0.0.1:8188/object_info/WN_RippleApply"
 curl "http://127.0.0.1:8188/object_info/LoraLoaderBypassModelOnly"
 ```
 
@@ -468,6 +478,7 @@ comfy run --workflow workflows/ltx/api/ltx2-5-t2v.api.json --print-prompt --host
 comfy run --workflow workflows/relayvsr/api/video-upscale-relayvsr-x2.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/recavsr/video-upscale-recavsr-x4.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/viggle-remake/viggle-remake-swap.json --print-prompt --host 127.0.0.1 --port 8188
+comfy run --workflow workflows/h3-ripple/h3-ripple-simple.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/ph3-image/ph3-image-edit-4img.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/h3-image/h3-image-t2i-4mp.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/h3-image/h3-image-edit-2ref.api.json --print-prompt --host 127.0.0.1 --port 8188
@@ -517,6 +528,11 @@ For agent submission, install `comfy-mcp` and register the target with
 | Viggle 736p stalls for tens of minutes | 1280×736 does not fit the pruned-int8 + LoRA stack on 24 GB | Use `short_edge=480`, then upscale. |
 | Viggle rejects the source or renders the wrong length | Source is not 24 fps or not `17n+5` frames | Use 124/141/…/345 frames at 24 fps. |
 | Viggle output is silent | Source had no audio | The soundtrack is carried, not generated. |
+| `WN_RippleClip` missing | `ComfyUI-WepeNerd` not installed or not restarted | Install the pack, restart, verify `/object_info/WN_RippleClip`. |
+| Ripple anchor is flagged `?` | The anchor is not the frame its marker points at | Paint the exact frame, keep the clip's aspect, re-upload. |
+| Ripple edit drifts into the background | The whole window is re-diffused, not masked | Review the comparison; pick an isolated anchor. |
+| Ripple output is 2 px smaller | `WN_RippleClip` trims to a content rect on the model grid | Do not assume identical geometry when compositing. |
+| A submitted prompt never appears in `/history` | The server restarted and swallowed the prompt | Restart, then resubmit; do not retry blindly on an idle queue. |
 | `CLIPLoaderGGUF` missing | ComfyUI-GGUF not installed | Install the pack, restart. |
 | `Power Lora Loader (rgthree)` missing | rgthree pack not installed | Install the pack, restart. |
 | `int8_convrot` load error, `comfy_kitchen` error, or black output | PyTorch/CUDA mismatch | Install the cu130 PyTorch build; update `comfy-kitchen` via ComfyUI requirements. |
@@ -568,6 +584,8 @@ Check each model card before commercial use:
 | ComfyUI-ReCaVSR nodes | GPL-3.0 |
 | Viggle Remake weights | MiniMax H3 Community License |
 | ComfyUI-Viggle-Remake nodes | Apache-2.0 |
+| H3 Ripple weights | MiniMax H3 Community License |
+| ComfyUI-WepeNerd nodes | MIT |
 | P-H3-Image | PrunaAI / MiniMax H3 license; see the model card |
 | MiniMax-H3-Image | MiniMax-H3-Image Community License Agreement; see the model card |
 
@@ -586,7 +604,8 @@ Run in order, stopping to ask the user before the multi-gigabyte steps:
 - [ ] Run `python scripts/install_nodes.py --comfyui "$COMFYUI"`.
 - [ ] Restart ComfyUI; confirm no `IMPORT FAILED` in `comfy logs`.
 - [ ] Confirm ComfyUI 0.45.0+; verify `/object_info/MiniMaxH3ImageConditioning`,
-      `/object_info/ReCaVSRLoader`, `/object_info/RemakeConditioning`, and `/object_info/SaveVideo`.
+      `/object_info/ReCaVSRLoader`, `/object_info/RemakeConditioning`, `/object_info/WN_RippleClip`,
+      and `/object_info/SaveVideo`.
 - [ ] Run `python scripts/download_models.py --comfyui "$COMFYUI"`.
 - [ ] For char-replace: build `depth_anything_v2_vitl-fp16.engine`.
 - [ ] Run `python scripts/download_models.py --comfyui "$COMFYUI" --verify`.
