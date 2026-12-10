@@ -171,6 +171,16 @@ MODELS = [
     ("h3image", "Comfy-Org/MiniMax-H3-Image", "vae/minimax_h3_image_vae_fp16.safetensors",
      "models/vae/minimax_h3_image_vae_fp16.safetensors", 1.2, False),
 
+    # Ideogram 4.6 (typography-first T2I + snapback edit; DiT and magic-prompt LoRA are gated)
+    ("ideogram46", "ideogram-ai/Ideogram-4.6-dev-Comfy", "diffusion_models/ideogram_4.6_int8_convrot.safetensors",
+     "models/diffusion_models/ideogram_4.6_int8_convrot.safetensors", 8.9, False),
+    ("ideogram46", "Comfy-Org/Qwen3-VL", "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+     "models/text_encoders/qwen3vl_8b_int8_convrot.safetensors", 8.7, False),
+    ("ideogram46", "ideogram-ai/Ideogram-4.6-dev-Comfy", "loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+     "models/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors", 0.8, False),
+    ("ideogram46", "Comfy-Org/flux2-dev", "split_files/vae/flux2-vae.safetensors",
+     "models/vae/flux2-vae.safetensors", 0.3, False),
+
     # SAM3 (native image/video mattes + character replacement)
     ("sam3", "Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors",
      "models/checkpoints/sam3.1_multiplex_fp16.safetensors", 1.7, False),
@@ -214,9 +224,12 @@ def main() -> int:
     ap.add_argument("--comfyui", default=str(Path.home() / "ComfyUI"),
                     help="Path to the ComfyUI install (default: ~/ComfyUI)")
     ap.add_argument("--only", default=None,
-                    help="Comma-separated families: krea,flux,moss,yue2,music3,drama3,h3,sam3")
+                    help="Comma-separated families: krea,flux,moss,yue2,music3,drama3,h3,viggle,"
+                         "ripple,ltx,relayvsr,recavsr,ph3,h3image,ideogram46,sam3")
     ap.add_argument("--include-optional", action="store_true",
                     help="Also download optional extras (character-swap LoRA)")
+    # Note: --only ideogram46 needs `hf auth login` first — the DiT and magic-prompt LoRA live
+    # in the gated ideogram-ai/Ideogram-4.6-dev-Comfy repo.
     ap.add_argument("--force", action="store_true", help="Re-download existing files")
     ap.add_argument("--dry-run", action="store_true", help="Print the plan only")
     ap.add_argument("--verify", action="store_true", help="Check files and exit")

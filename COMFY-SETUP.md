@@ -4,14 +4,14 @@ This file is written for an AI agent (or a patient human) setting up a machine f
 in order. Every command is meant to be run by the agent, with the user's confirmation before large
 downloads or package changes.
 
-**Target:** a Linux or Windows machine with an NVIDIA GPU (24 GB class or better) and about **385 GB
+**Target:** a Linux or Windows machine with an NVIDIA GPU (24 GB class or better) and about **405 GB
 of free disk**. AMD, Apple Silicon, and CPU-only setups are not supported by this exact graph set:
 the workflows use CUDA `int8_convrot` models, TensorRT depth, and NVIDIA-oriented custom nodes.
 
 The shipped graphs are validated on **ComfyUI 0.45.0**. P-H3-Image still needs only 0.44's
-`PH3ImageConditioning`; MiniMax-H3-Image requires 0.45's `MiniMaxH3ImageConditioning`, and the IC 2K
+`PH3ImageConditioning`; MiniMax-H3-Image requires 0.45's `MiniMaxH3ImageConditioning`; the IC 2K
 refiner uses 0.44's core `BlockSparseAttention`, `ModelAttentionBackend`, `ComfyMathExpression`, and
-`TrimAudioDuration`.
+`TrimAudioDuration`; Ideogram 4.6 requires **0.48.0+** (`comfy_extras/nodes_ideogram4.py`).
 
 **What gets installed**
 
@@ -20,7 +20,7 @@ refiner uses 0.44's core `BlockSparseAttention`, `ModelAttentionBackend`, `Comfy
 3. 21 required custom-node packs (plus 3 optional), including the MiniMax H3 compatibility/acceleration
 
    nodes.
-4. About 343 GB of model files, downloaded from Hugging Face into the right folders.
+4. About 361 GB of model files, downloaded from Hugging Face into the right folders.
 5. A TensorRT depth engine for the character-replacement workflows.
 6. Optionally, the `comfy-mcp` bridge from [`MCP-SETUP.md`](MCP-SETUP.md) so an agent can submit jobs.
 
@@ -196,8 +196,9 @@ It downloads into a temporary staging folder inside ComfyUI, moves each file to 
 files that already exist, and prints the source repo for every file. Use `--dry-run` to see the plan,
 `--only krea,flux,h3` to download one family, and `--verify` to check an existing install.
 
-**Gated model.** `black-forest-labs/FLUX.2-klein-9b-fp8` requires accepting the license on Hugging
-Face and logging in:
+**Gated models.** `black-forest-labs/FLUX.2-klein-9b-fp8` requires accepting the license on Hugging
+Face and logging in, as does `ideogram-ai/Ideogram-4.6-dev-Comfy` (the Ideogram 4.6 DiT and the
+magic-prompt LoRA):
 
 ```bash
 hf auth login
@@ -250,6 +251,10 @@ Paths are relative to `ComfyUI/`. Sizes are approximate.
 | P-H3-Image | <https://huggingface.co/PrunaAI/P-H3-Image-Comfy> | `vae/p-h3-image_vae_int8_convrot.safetensors` | `models/vae/p-h3-image_vae_int8_convrot.safetensors` | 3.1 GB |
 | H3-Image | <https://huggingface.co/Comfy-Org/MiniMax-H3-Image> | `diffusion_models/minimax_h3_image_pruned_w4a8.safetensors` | `models/diffusion_models/minimax/minimax_h3_image_pruned_w4a8.safetensors` | 12.5 GB |
 | H3-Image | <https://huggingface.co/Comfy-Org/MiniMax-H3-Image> | `vae/minimax_h3_image_vae_fp16.safetensors` | `models/vae/minimax_h3_image_vae_fp16.safetensors` | 1.2 GB |
+| Ideogram 4.6 | <https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy> (gated) | `diffusion_models/ideogram_4.6_int8_convrot.safetensors` | `models/diffusion_models/ideogram_4.6_int8_convrot.safetensors` | 8.9 GB |
+| Ideogram 4.6 | <https://huggingface.co/Comfy-Org/Qwen3-VL> | `text_encoders/qwen3vl_8b_int8_convrot.safetensors` | `models/text_encoders/qwen3vl_8b_int8_convrot.safetensors` | 8.7 GB |
+| Ideogram 4.6 | <https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy> (gated) | `loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` | `models/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` | 0.8 GB |
+| Ideogram 4.6 | <https://huggingface.co/Comfy-Org/flux2-dev> | `split_files/vae/flux2-vae.safetensors` | `models/vae/flux2-vae.safetensors` | 0.3 GB |
 | H3 2K | <https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler> | `minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | `models/latent_upscale_models/minimax_h3_latent_upscaler_3d_bf16.safetensors` | 0.7 GB |
 | H3 2K | <https://huggingface.co/Kijai/MiniMax-H3-experimental> | `loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors` | `models/loras/minimax/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors` | 0.2 GB |
 | H3 / 2K | <https://huggingface.co/lightx2v/Minimax-h3-Turbo> | `minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors` | `models/loras/minimax/minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors` | 2.0 GB |
@@ -274,6 +279,15 @@ is reused unchanged. The optional Qwen3.5-9B prompt expander (7.3 GB) is not in 
 manifest; the H3-Image prompt writer covers the hand-written path. `--only h3image` fetches the DiT and
 VAE; add `h3` to also fetch the shared Qwen3-VL-32B text encoder (`--only h3,h3image`). The family ships
 1/2/4-reference edit graphs; the node accepts up to 16.
+Ideogram 4.6 needs ComfyUI 0.48.0+ and four files: the gated int8 DiT,
+the Qwen3-VL-8B int8 encoder (`CLIPLoader` type `ideogram4`), the shared
+`flux2-vae.safetensors` (already installed for Flux/MOSS), and the 0.8 GB magic-prompt
+LoRA that rides the CLIP path only (strength 0/1, never the MODEL path). int8 DiT +
+int8 encoder is the 24 GB default; the same repo ships bf16 for an 80 GB card — swap
+the pair together. File names use underscores (`ideogram_4.6_…`). The shipped graphs
+load the magic-prompt LoRA; the `PrimitiveBoolean` switch only decides whether its
+rewrite runs. `--only ideogram46` fetches all four (including the shared VAE) and
+needs `hf auth login` for the gated repo.
 
 ReCaVSR needs all three files in `models/recavsr/`; the loader lists every file in that folder, so pick
 `transformer_int8_convrot.safetensors` and not `flashdecoder`/`prompt`. The bf16 transformer (10.6 GB) is
@@ -442,6 +456,10 @@ curl "http://127.0.0.1:8188/object_info/SAM3_TrackToMask"
 curl "http://127.0.0.1:8188/object_info/GrowMaskWithBlur"
 curl "http://127.0.0.1:8188/object_info/PH3ImageConditioning"
 curl "http://127.0.0.1:8188/object_info/MiniMaxH3ImageConditioning"
+curl "http://127.0.0.1:8188/object_info/Ideogram4Scheduler"
+curl "http://127.0.0.1:8188/object_info/Ideogram46MagicPrompt"
+curl "http://127.0.0.1:8188/object_info/Ideogram46Snapback"
+curl "http://127.0.0.1:8188/object_info/ReferenceMultiLatent"
 curl "http://127.0.0.1:8188/object_info/ReCaVSRLoader"
 curl "http://127.0.0.1:8188/object_info/ReCaVSRUpscale"
 curl "http://127.0.0.1:8188/object_info/RemakeConditioning"
@@ -482,6 +500,8 @@ comfy run --workflow workflows/h3-ripple/h3-ripple-simple.json --print-prompt --
 comfy run --workflow workflows/ph3-image/ph3-image-edit-4img.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/h3-image/h3-image-t2i-4mp.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/h3-image/h3-image-edit-2ref.api.json --print-prompt --host 127.0.0.1 --port 8188
+comfy run --workflow workflows/ideogram46/ideogram46-t2i.json --print-prompt --host 127.0.0.1 --port 8188
+comfy run --workflow workflows/ideogram46/ideogram46-edit.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/sam3/api/sam3-mask-video.api.json --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/text2music-yue2.json         --print-prompt --host 127.0.0.1 --port 8188
 comfy run --workflow workflows/text2music-minimaxmusic3.json --print-prompt --host 127.0.0.1 --port 8188
@@ -515,6 +535,9 @@ For agent submission, install `comfy-mcp` and register the target with
 | H3-Image edit is noisy or the scene only partly changes | Whole-scene re-imagining against a strong reference | Change one local attribute at a time; describe the finished image and state what is preserved. |
 | H3-Image multi-ref output changes between 1/4/8 refs | Adding references re-composes, not just informs | Judge identity on faces; keep 1–2 refs for identity and a prop, 4 for a full composition. |
 | H3-Image seed does not reproduce across builds | w4a8 and int8 change the composition at the same seed | Pick one build and stay on it; do not A/B a seed across builds. |
+| `Ideogram4Scheduler` / `Ideogram46MagicPrompt` / `Ideogram46Snapback` missing | ComfyUI older than 0.48.0 | Update ComfyUI; re-query `/object_info/Ideogram46MagicPrompt` (a 200 with an empty body is a stale build). |
+| Ideogram edit ignores its references | `ReferenceMultiLatent.vae` unconnected — references are silently ignored and the image still renders | Wire the VAE into the reference node; set every image slot in the magic node too. |
+| Ideogram magic prompt raises “returned no valid JSON” | Truncation at max_length | Raise max_length or change the magic-prompt seed. |
 | IC 2K looks grainy, grid-like, or over-sharp | The draft came from the fastvideo 4-step preset | Use a Pika H3 Flex 1344×768 draft (copy `pika-h3-t2v` to scratch and set `6.width`/`6.height`); re-run the IC pass. |
 | IC 2K re-composes the shot instead of preserving it | Wrong refiner or sigma grid | Use `upscale-minimax-2k-ic.api.json` with `up3`; the 2-step graph and `up4` both change more. |
 | IC LoRA alphas look "wrong" | Kijai folds the scale into `lora_B` and writes residual alpha scalars | Leave them alone; this is the same convention as the rank-16 2K refiner. |
@@ -588,6 +611,7 @@ Check each model card before commercial use:
 | ComfyUI-WepeNerd nodes | MIT |
 | P-H3-Image | PrunaAI / MiniMax H3 license; see the model card |
 | MiniMax-H3-Image | MiniMax-H3-Image Community License Agreement; see the model card |
+| Ideogram 4.6 | Ideogram 4.6 non-commercial license (gated repo); see the model card |
 
 If a use case requires commercial rights, verify the current model card rather than relying on this
 table.
@@ -606,6 +630,8 @@ Run in order, stopping to ask the user before the multi-gigabyte steps:
 - [ ] Confirm ComfyUI 0.45.0+; verify `/object_info/MiniMaxH3ImageConditioning`,
       `/object_info/ReCaVSRLoader`, `/object_info/RemakeConditioning`, `/object_info/WN_RippleClip`,
       and `/object_info/SaveVideo`.
+- [ ] For Ideogram 4.6: confirm ComfyUI 0.48.0+; verify `/object_info/Ideogram46MagicPrompt`;
+      accept the gated repo terms and `hf auth login` before `--only ideogram46`.
 - [ ] Run `python scripts/download_models.py --comfyui "$COMFYUI"`.
 - [ ] For char-replace: build `depth_anything_v2_vitl-fp16.engine`.
 - [ ] Run `python scripts/download_models.py --comfyui "$COMFYUI" --verify`.

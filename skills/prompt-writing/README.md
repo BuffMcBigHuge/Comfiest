@@ -9,6 +9,7 @@ the model families in this repository and return a production-ready prompt rathe
 | Flux.2 Klein 9B | [`flux-klein-9b-prompt-writer`](flux-klein-9b-prompt-writer/SKILL.md) | `text2image-fluxklein.json`, `image2image-fluxklein.json` |
 | MOSS-Image | [`moss-image-prompt-writer`](moss-image-prompt-writer/SKILL.md) | `text2image-moss.json` |
 | MiniMax-H3-Image | [`minimax-h3-image-prompt-writer`](minimax-h3-image-prompt-writer/SKILL.md) | `workflows/h3-image/h3-image-t2i-{4mp,16mp}.api.json`, `h3-image-edit{,-2ref,-4ref}.api.json` |
+| Ideogram 4.6 | [`ideogram46-prompt-writer`](ideogram46-prompt-writer/SKILL.md) | `workflows/ideogram46/ideogram46-{t2i,edit}.json` + `api/` mirrors |
 | LTX-2.5 | [`ltx2.5-prompt-writer`](ltx2.5-prompt-writer/SKILL.md) | `workflows/ltx/api/ltx2-5-{t2v,ref2v,i2v}.api.json` |
 | YuE2 3B | [`yue2-prompt-writer`](yue2-prompt-writer/SKILL.md) | `text2music-yue2.json` |
 | MiniMax Music 3 | [`minimax-music3-prompt-writer`](minimax-music3-prompt-writer/SKILL.md) | `text2music-minimaxmusic3.json` |

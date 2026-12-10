@@ -20,7 +20,7 @@ one target for its lifetime.
 | `README.md` | Project overview, quick start, model list, and contribution guide. |
 | `COMFY-SETUP.md` | Install ComfyUI, custom nodes, models, and the TensorRT depth engine. |
 | `skills/SKILL.md` | This file: rules, routing, operating loop, and findings. |
-| `skills/*/SKILL.md` | Family and recipe subskills (MiniMax H3, H3-Image, P-H3-Image, Viggle Remake, H3 Ripple, ReCaVSR, LTX-2.5, character replacement, Fish Audio). |
+| `skills/*/SKILL.md` | Family and recipe subskills (MiniMax H3, H3-Image, P-H3-Image, Ideogram 4.6, Viggle Remake, H3 Ripple, ReCaVSR, LTX-2.5, character replacement, Fish Audio). |
 | `MCP-SETUP.md` | MCP transport, installation, client registration, and target setup. |
 | `scripts/` | `install_nodes.py`, `download_models.py` for machine setup. |
 | `workflows/` | Workflow templates; usage notes live in `skills/`. |
@@ -29,12 +29,12 @@ one target for its lifetime.
 
 `workflows/minimaxh3/`, `workflows/h3-image/`, `workflows/ltx/`, `workflows/relayvsr/`,
 `workflows/recavsr/`, `workflows/viggle-remake/`, `workflows/h3-ripple/`, `workflows/ph3-image/`,
-`workflows/sam3/`, and
+`workflows/ideogram46/`, `workflows/sam3/`, and
 `workflows/fishdrama3/` are workflow-family subdirectories. Their usage notes live in
 `skills/minimaxh3/`, `skills/minimaxh3-pika/`, `skills/minimaxh3-character-replace/`,
 `skills/minimaxh3-upscale/`, `skills/minimaxh3-perfect-loop/`, `skills/h3-image/`, `skills/ltx2-5/`,
 `skills/relayvsr/`, `skills/recavsr/`, `skills/viggle-remake/`, `skills/h3-ripple/`, `skills/ph3-image/`,
-`skills/sam3/`, `skills/workflow-development/`, `skills/prompt-writing/`, and
+`skills/ideogram46/`, `skills/sam3/`, `skills/workflow-development/`, `skills/prompt-writing/`, and
 `skills/fish-audio-drama3/`.
 `work/` is the only writable area of the repository.
 
@@ -65,14 +65,16 @@ one target for its lifetime.
 │   ├── h3-ripple/SKILL.md
 │   ├── ph3-image/SKILL.md
 │   ├── h3-image/SKILL.md
+│   ├── ideogram46/SKILL.md
 │   ├── sam3/SKILL.md
 │   ├── workflow-development/SKILL.md
-│   ├── prompt-writing/             # eight family prompt writers + README index
+│   ├── prompt-writing/             # nine family prompt writers + README index
 │   └── fish-audio-drama3/SKILL.md
 ├── workflows/
 │   ├── *.json                      # root workflows
 │   ├── fishdrama3/                 # TTS variants + base
 │   ├── h3-image/                   # MiniMax-H3-Image T2I and edit
+│   ├── ideogram46/                 # Ideogram 4.6 T2I and snapback edit
 │   ├── ltx/                        # LTX-2.5 t2v/ref2v/i2v
 │   ├── ph3-image/                  # P-H3-Image T2I and multi-ref edits
 │   ├── relayvsr/                   # RelayVSR X2 video upscale
@@ -110,7 +112,8 @@ directory) and reuse that absolute prefix for the session.
   workflows, the three `pika-h3-*` API workflows, the three `image2image-fluxklein-{2,3,4}ref.json`
   additions, the three `ltx2-5-*` API workflows, the five H3-Image API graphs, the RelayVSR UI/API
   pair, the ReCaVSR UI/API pair, the Viggle Remake UI/API pairs, the H3 Ripple UI/API additions,
-  the P-H3-Image UI/API additions, and `perfect-loop-minimax-h3.api.json` are maintained rather
+  the P-H3-Image UI/API additions, the two Ideogram 4.6 UI files and their two API mirrors, and
+  `perfect-loop-minimax-h3.api.json` are maintained rather
   than one-off templates.
   Edit them only on an explicit user request.
 - **Markdown documentation lives in `skills/`.** Inventory and usage notes belong in this file or in
@@ -246,6 +249,8 @@ explicit approval.
 | Multi-reference image edit | P-H3-Image | `workflows/ph3-image/ph3-image-edit-{4,5}img*.json` | 4 MP; up to 9 refs; native w4a8 |
 | 16 MP text → image | MiniMax-H3-Image | `workflows/h3-image/h3-image-t2i-{4mp,16mp}.api.json` | 6-step CFG 1; 4096² native; exact multi-line text |
 | Reference edit (H3-Image) | MiniMax-H3-Image | `workflows/h3-image/h3-image-edit{,-2ref,-4ref}.api.json` | 1/2/4 refs; object replacement; local attribute changes |
+| Typography-first text → image | Ideogram 4.6 | `workflows/ideogram46/api/ideogram46-t2i.api.json` | 12-step CFG 1; exact multi-line text; optional magic-prompt rewriter |
+| Single-change image edit | Ideogram 4.6 | `workflows/ideogram46/api/ideogram46-edit.api.json` | snapback restores untouched pixels; canvas follows the reference |
 | Video 2× upscale | RelayVSR X2 | `workflows/relayvsr/api/video-upscale-relayvsr-x2.api.json` | pixel-space 2×; audio passthrough |
 | Video 4× upscale | ReCaVSR X4 | `workflows/recavsr/api/video-upscale-recavsr-x4.api.json` | one-step streaming; 4× trained; audio and fps preserved |
 | Video recast / edit | Viggle Remake | `workflows/viggle-remake/api/viggle-remake-{swap,edit}.api.json` | H3 LoRA pair; 1–4 painted refs; 480p; audio carried |
@@ -267,6 +272,7 @@ caption/lyrics form to produce arrangement rather than a static groove.
 | Flux.2 Klein 9B | `prompt-writing/flux-klein-9b-prompt-writer/SKILL.md` |
 | MOSS-Image | `prompt-writing/moss-image-prompt-writer/SKILL.md` |
 | MiniMax-H3-Image | `prompt-writing/minimax-h3-image-prompt-writer/SKILL.md` |
+| Ideogram 4.6 | `prompt-writing/ideogram46-prompt-writer/SKILL.md` |
 | LTX-2.5 | `prompt-writing/ltx2.5-prompt-writer/SKILL.md` |
 | YuE2 3B | `prompt-writing/yue2-prompt-writer/SKILL.md` |
 | MiniMax Music 3 | `prompt-writing/minimax-music3-prompt-writer/SKILL.md` |
@@ -287,7 +293,7 @@ How to use the table:
 
 Routing constraints:
 
-- One job at a time per target. Krea/Flux/MOSS/H3-Image are light per image; Music 3, MiniMax H3,
+- One job at a time per target. Krea/Flux/MOSS/H3-Image/Ideogram 4.6 are light per image; Music 3, MiniMax H3,
   the 2K upscale path, the perfect loop, LTX-2.5, RelayVSR, ReCaVSR, Viggle Remake, and H3 Ripple are
   heavy; Drama 3 is heavy on system RAM. H3-Image still pays the 27 GB text-encoder swap on the first
   run of a process.
@@ -1100,6 +1106,42 @@ this is the 4 MP distillation; the native 33.1B model runs at 4–16 MP on 0.45.
 
 Full addresses, model set, runs, and gotchas: [`ph3-image/SKILL.md`](ph3-image/SKILL.md).
 
+### Ideogram 4.6 — typography-first images and snapback edits
+
+Ideogram 4.6 is Ideogram's open-weights image model: the backbone that made its name on in-image
+text that spells correctly — posters, covers, packaging — plus single-change reference editing
+where a snapback pass restores every pixel you did not ask to touch. It is native ComfyUI
+**0.48.0+** (`comfy_extras/nodes_ideogram4.py`), no custom node pack, **12 steps at CFG 1** with
+no negative prompt. Two graphs: text-to-image with the optional magic-prompt rewriter, and the
+reference edit with snapback.
+
+- Stack: `ideogram_4.6_int8_convrot.safetensors` DiT, `qwen3vl_8b_int8_convrot.safetensors`
+  encoder (`CLIPLoader` type `ideogram4`), `flux2-vae.safetensors` VAE (shared with Flux/MOSS),
+  and the 0.8 GB magic-prompt LoRA on the CLIP path only (strength 0/1, never the MODEL path).
+  The DiT and the LoRA live in the gated `ideogram-ai/Ideogram-4.6-dev-Comfy` repo; the encoder
+  in `Comfy-Org/Qwen3-VL`.
+- `Ideogram4Scheduler` carries the 4.6 profile — 12 steps, mu 1.25, std 2.25, alpha 0.25 —
+  through `euler`/`SamplerCustomAdvanced`. Keep the four values together; the node's own defaults
+  are the older Ideogram 4 profile.
+- Magic prompt (shipped ON): Qwen3-VL-8B + the LoRA rewrites your prompt into the JSON caption
+  4.6 was trained on (two passes for T2I, one instruction caption for edits). OFF sends your
+  wording verbatim — exact copy, hex codes, hand-written captions, deterministic A/B pairs. With
+  it ON, the same sampler seed does not reproduce the same image.
+- T2I canvas comes from `ResolutionSelector` (default 2:3 at 2 MP; 4 MP still keeps type crisp).
+  Edit canvas follows the reference (`keep resolution`, floored to /32; snapback resizes back to
+  the reference's native size).
+- Edit traps: `ReferenceMultiLatent.vae` must be connected — without it the references are
+  silently ignored and the image still renders. Snapback pastes the raw reference's pixels back
+  (its grain and JPEG artifacts included): bypass it for single-shot generations.
+- Grain: the model carries a filmic texture; write "fine organic film grain" plus one directional
+  light instead of "visible grain". The prompt writer and family skill carry the full rules.
+
+**Prompt writing:** use
+[`prompt-writing/ideogram46-prompt-writer/SKILL.md`](prompt-writing/ideogram46-prompt-writer/SKILL.md).
+
+Full model set, graph wiring, settings, grain findings, and gotchas:
+[`ideogram46/SKILL.md`](ideogram46/SKILL.md).
+
 ## MCP behavior and findings
 
 The full edit/validate/run/promote loop is in
@@ -1368,6 +1410,11 @@ Before production:
 | H3-Image multi-ref output changes between 1/4/8 refs | Adding references re-composes, not just informs | Judge identity on faces; keep 1–2 refs for identity and a prop, 4 for a full composition. |
 | H3-Image seed does not reproduce across builds | w4a8 and int8 change the composition at the same seed | Pick one build and stay on it. |
 | H3-Image text is wrong or missing | Unquoted or unplaced text | Quote exact wording, say where it sits, and state the order. |
+| `Ideogram4Scheduler`, `Ideogram46MagicPrompt`, or `Ideogram46Snapback` missing | ComfyUI older than 0.48.0 | Update ComfyUI; verify `/object_info/Ideogram46MagicPrompt` reports the node (a 200 with an empty body is a stale build). |
+| Ideogram edit renders but ignores the references | `ReferenceMultiLatent.vae` unconnected — references are silently ignored and the image still renders | Wire the VAE into the reference node; set every image slot in the magic node too. |
+| Ideogram output is grainy or washed out | The prompt asked for grain, or snapback pasted the raw reference's JPEG | Write "fine organic film grain" + one directional light; bypass snapback or feed a resized reference for single-shot work. |
+| Ideogram same seed gives a different image | Magic prompt ON regenerates the caption | Fix the magic-prompt seed, or set its boolean OFF when the wording must be sampled literally. |
+| Magic prompt raises "returned no valid JSON" | Truncation at max_length | Raise `max_length` or change the magic-prompt seed. |
 | SAM3 returns a nearly-full matte | Absent target falls back to the salient object, or categories union | Use one specific category, raise `13.threshold`, and check mean luma; never stack speculative categories. |
 | SAM3 video frame count multiplies | `13.individual_masks=true` on video | Keep it `false` for video. |
 | SAM3 classes missing or resolve to an old custom pack | ComfyUI lacks core `comfy_extras.nodes_sam3` | Update to 0.43.0+; verify `/object_info/SAM3_Detect` reports `comfy_extras.nodes_sam3`. |
@@ -1411,6 +1458,8 @@ This file is the repository's operating skill. Keep it portable and current.
 
 - ComfyUI 0.45.0 or newer (MiniMax-H3-Image needs `MiniMaxH3ImageConditioning`; P-H3-Image needs
   0.44's `PH3ImageConditioning`; the perfect loop also needs `CreateVideo`/`SaveVideo`).
+  Ideogram 4.6 needs **0.48.0+** (`comfy_extras/nodes_ideogram4.py`: `Ideogram4Scheduler`,
+  `Ideogram46MagicPrompt`, `Ideogram46Snapback`).
 - 2K upscale/refine needs `MiniMaxH3LatentUpscaleWithModel` (ComfyUI PR #17412 or newer). The IC path
   also needs 0.44's core `BlockSparseAttention`, `ModelAttentionBackend`, `ComfyMathExpression`, and
   `TrimAudioDuration`.
@@ -1441,6 +1490,11 @@ This file is the repository's operating skill. Keep it portable and current.
 - P-H3-Image needs ComfyUI 0.44.0+ and its w4a8 model set; no custom pack or LoRA.
 - MiniMax-H3-Image needs ComfyUI 0.45.0+ and its w4a8 DiT + image VAE + the shared Qwen3-VL-32B
   encoder; no custom pack or LoRA.
+- Ideogram 4.6 needs ComfyUI 0.48.0+ and its int8 set: `ideogram_4.6_int8_convrot.safetensors`
+  DiT, `qwen3vl_8b_int8_convrot.safetensors` encoder (type `ideogram4`), the shared
+  `flux2-vae.safetensors`, and the 0.8 GB `qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16`
+  adapter (CLIP path only). No custom node pack. The DiT and the adapter live in the gated
+  `ideogram-ai/Ideogram-4.6-dev-Comfy` repo; the encoder in `Comfy-Org/Qwen3-VL`.
 - Models: see the family sections. Verify each target's loader option lists
   (`/object_info/<Class>`) rather than assuming the reference deployment's inventory or trusting
   `/models/<folder>`, which can be empty.
@@ -1466,8 +1520,9 @@ This file is the repository's operating skill. Keep it portable and current.
 - `skills/h3-ripple/SKILL.md` — H3 Ripple anchor-edit propagation across a shot.
 - `skills/ph3-image/SKILL.md` — P-H3-Image native T2I and multi-reference edits.
 - `skills/h3-image/SKILL.md` — MiniMax-H3-Image native 4–16 MP T2I and reference editing.
+- `skills/ideogram46/SKILL.md` — Ideogram 4.6 typography-first T2I and snapback reference editing.
 - `skills/sam3/SKILL.md` — native SAM3 image/video mattes, prompt grammar, and alpha compositing.
 - `skills/workflow-development/SKILL.md` — scratch edits, validation, MCP submission, and promotion.
-- `skills/prompt-writing/README.md` — index of the eight family prompt-writing skills.
+- `skills/prompt-writing/README.md` — index of the nine family prompt-writing skills.
 - `skills/fish-audio-drama3/SKILL.md` — TTS variant index and reference requirements.
 - `work/README.md` — workspace rules and the pointer to this file.
